@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  # PostgreSQL ---
+  # user logs, guild settings, and historical data
+  postgres:
+    image: postgres:16-alpine
+    container_name: cybersentinel_db
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: cybersentinel
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - sentinel_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d cybersentinel"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis
+  # caching, rate-limiting, and temporary session states
+  redis:
+    image: redis:7-alpine
+    container_name: cybersentinel_cache
+    ports:
+      - "6379:6379"
+    command: redis-server --save 60 1 --loglevel warning
+    networks:
+      - sentinel_net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+# --- Networking & Volumes ---
+networks:
+  sentinel_net:
+    driver: bridge
+
+volumes:
+  postgres_data:

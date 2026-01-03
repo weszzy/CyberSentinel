@@ -1,0 +1,39 @@
+[package]
+name = "cybersentinel-backend"
+version = "1.0.0"
+edition = "2021"
+
+[dependencies]
+# Async Runtime & Utilities
+tokio = { version = "1.36", features = ["full"] }
+futures = "0.3"
+anyhow = "1.0"
+
+# Web Server & HTTP
+axum = { version = "0.7", features = ["macros", "ws"] }
+tower = { version = "0.4", features = ["util", "timeout", "load-shed"] }
+tower-http = { version = "0.5", features = ["cors", "trace", "fs", "set-header"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# Discord Gateway
+twilight-gateway = "0.15"
+twilight-model = "0.15"
+twilight-http = "0.15"
+
+# Data Layer
+sqlx = { version = "0.7", features = ["runtime-tokio-rustls", "postgres", "uuid", "chrono"] }
+redis = { version = "0.24", features = ["tokio-comp"] }
+
+# Utilities
+dotenvy = "0.15"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+regex = "1.10"
+rand = "0.8"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
